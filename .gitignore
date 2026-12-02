@@ -1,0 +1,10 @@
+.build/
+build/
+.swiftpm/
+.DS_Store
+dist/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+running.lock

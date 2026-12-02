@@ -1,0 +1,56 @@
+# BOES WhatsApp Pager
+
+<p>
+  <img src="Artwork/Previews/Appearances.png" width="386" height="226" alt="The light and dark app icons, with the outlined idle and filled unread menu bar bubbles beneath them">
+</p>
+
+You’re halfway through a paragraph. The project group is busy, and you’re waiting for someone to answer one particular question. Opening WhatsApp every few minutes costs you your place. **BOES WhatsApp Pager** puts a small **!B** chat bubble in the Mac menu bar. The outline fills when a message matches your filters. A glance tells you whether someone needs you, and you can finish your thought before you reply.
+
+Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on your phone and the bubble returns to its outline on your Mac as soon as the read event syncs.
+
+## Get started
+
+1. Unzip the Apple silicon build and move **BOES WhatsApp Pager.app** to Applications. The local package is ad hoc signed. You can also build it from source.
+2. Open the app and click the **!B bubble** in the menu bar. In WhatsApp on your phone, open **Linked devices → Link a device** and scan the QR code on the Mac.
+3. Click the **gear** to choose your filters and followed groups. Direct messages, personal mentions and replies start enabled. The followed-groups list starts empty.
+4. An **outlined bubble** means the pager has no matching unread messages. A **filled bubble** means at least one is waiting. If the connection drops, the menu shows the last known state until it reconnects.
+
+Your first link starts with a clean slate. Each newly enabled filter or group starts counting at the time you enable it. A message that matches several filters counts once. When a quoted reply omits its author, the pager can identify it if WhatsApp has synced the original outgoing message ID.
+
+## During a work session
+
+For a writing session, leave **Personal mentions in groups** and **Replies to my messages** on. A colleague can get your attention with an @mention while the rest of the discussion carries on. On release day, follow the launch group to catch every new update. You can switch that group off again when the release is over.
+
+The pager’s preferences live inside the menu. **Settings** includes group search, **English**, **Español** and **Italiano**, plus **Open at Login** and **Show in Dock**. The language changes immediately and is remembered. The **ⓘ** button opens the app information and GitHub link. Before the repository is public, the link opens the developer’s GitHub profile. The application icon adapts to light and dark appearances, and macOS tints the menu bar mark for its background.
+
+## Connection and local data
+
+The pager connects as its own linked WhatsApp device through whatsmeow, an unofficial client library. WhatsApp can change the protocol or restrict accounts that use unofficial clients. You can remove this device in WhatsApp on your phone. [whatsmeow](https://github.com/tulir/whatsmeow) · [WhatsApp linked devices](https://faq.whatsapp.com/378279804439436/)
+
+Session keys stay in your macOS user account. The indicator database stores message identifiers, timestamps, filter matches, read state and group names. Its records omit message bodies. The prototype and this release share the same local data directory, so an upgrade picks up your existing link and selections.
+
+## Build and test
+
+The app targets macOS 13 or later. Building requires Xcode 26 or later for Icon Composer and Go 1.26 or later for the bundled helper. The build script produces an app for the Mac’s current architecture and links the system SQLite library.
+
+~~~sh
+./Scripts/build-app.sh "$HOME/Applications"
+open "$HOME/Applications/BOES WhatsApp Pager.app"
+(cd Helper && go test -race ./... && go vet ./...)
+~~~
+
+To prepare a local release from a Git commit, run the following command. The script writes the app ZIP and a source archive with the helper’s pinned Go dependencies to `dist/`.
+
+~~~sh
+./Scripts/package-release.sh
+~~~
+
+An ad hoc signature is the default. Set `BOES_CODE_SIGN_IDENTITY` to a signing identity in your Keychain if you use one.
+
+The live pilot verified QR pairing, loading joined groups and a direct message turning the indicator on and back off on read. Automated tests cover mentions and quoted replies, overlapping filters, phone-number and LID aliases, activation boundaries, persistence and a read received while the Mac is asleep followed by a newer unread message.
+
+## Components and artwork
+
+The UI uses SwiftUI hosted in a native AppKit status menu. The application artwork is a layered Icon Composer document. The chat outline and the original BOES **!B** mark have separate glass layers and light and dark treatments. In the menu bar, two vector templates share the same 18-point canvas. macOS draws both in the menu’s foreground color. [Apple Icon Composer](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer)
+
+The Go helper uses whatsmeow, libsignal and go-sqlite3. Third-party license notices ship inside the app at `Contents/Resources/Third-Party-Notices.txt`. [whatsmeow](https://github.com/tulir/whatsmeow) · [libsignal](https://github.com/tulir/libsignal-protocol-go) · [go-sqlite3](https://github.com/mattn/go-sqlite3)
