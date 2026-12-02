@@ -10,18 +10,20 @@ Choose direct messages, personal mentions, replies to your own messages, or ever
 
 ## Get started
 
-1. Unzip the Apple silicon build and move **BOES WhatsApp Pager.app** to Applications. The local package is ad hoc signed. You can also build it from source.
+1. Download the macOS ARM64 ZIP, unzip it and move **BOES WhatsApp Pager.app** to Applications. The packaged build runs on Apple silicon Macs with macOS 13 or later. [Download the latest release](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/latest)
 2. Open the app and click the **!B bubble** in the menu bar. In WhatsApp on your phone, open **Linked devices → Link a device** and scan the QR code on the Mac.
 3. Click the **gear** to choose your filters and followed groups. Direct messages, personal mentions and replies start enabled. The followed-groups list starts empty.
 4. An **outlined bubble** means the pager has no matching unread messages. A **filled bubble** means at least one is waiting. If the connection drops, the menu shows the last known state until it reconnects.
 
 Your first link starts with a clean slate. Each newly enabled filter or group starts counting at the time you enable it. A message that matches several filters counts once. When a quoted reply omits its author, the pager can identify it if WhatsApp has synced the original outgoing message ID.
 
+This release uses an ad hoc signature and has no Apple notarization. If macOS asks you to review the downloaded app, Apple explains the first-open options in its guide. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445)
+
 ## During a work session
 
 For a writing session, leave **Personal mentions in groups** and **Replies to my messages** on. A colleague can get your attention with an @mention while the rest of the discussion carries on. On release day, follow the launch group to catch every new update. You can switch that group off again when the release is over.
 
-The pager’s preferences live inside the menu. **Settings** includes group search, **English**, **Español** and **Italiano**, plus **Open at Login** and **Show in Dock**. The language changes immediately and is remembered. The **ⓘ** button opens the app information and GitHub link. Before the repository is public, the link opens the developer’s GitHub profile. The application icon adapts to light and dark appearances, and macOS tints the menu bar mark for its background.
+The pager’s preferences live inside the menu. **Settings** includes group search, **English**, **Español** and **Italiano**, plus **Open at Login** and **Show in Dock**. The language changes immediately and is remembered. Click **ⓘ** for app information. The version number opens the release notes for your installed build, and **View on GitHub** opens the project. The application icon adapts to light and dark appearances, and macOS tints the menu bar mark for its background.
 
 ## Connection and local data
 
@@ -53,4 +55,4 @@ The live pilot verified QR pairing, loading joined groups and a direct message t
 
 The UI uses SwiftUI hosted in a native AppKit status menu. The application artwork is a layered Icon Composer document. The chat outline and the original BOES **!B** mark have separate glass layers and light and dark treatments. In the menu bar, two vector templates share the same 18-point canvas. macOS draws both in the menu’s foreground color. [Apple Icon Composer](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer)
 
-The Go helper uses whatsmeow, libsignal and go-sqlite3. Third-party license notices ship inside the app at `Contents/Resources/Third-Party-Notices.txt`. [whatsmeow](https://github.com/tulir/whatsmeow) · [libsignal](https://github.com/tulir/libsignal-protocol-go) · [go-sqlite3](https://github.com/mattn/go-sqlite3)
+The Go helper includes whatsmeow, libsignal (GPLv3) and go-sqlite3. Each release includes the helper’s corresponding source and pinned dependencies in the `-source.tar.gz` archive alongside the app. License notices ship inside the app at `Contents/Resources/Third-Party-Notices.txt`. [whatsmeow](https://github.com/tulir/whatsmeow) · [libsignal](https://github.com/tulir/libsignal-protocol-go) · [go-sqlite3](https://github.com/mattn/go-sqlite3)

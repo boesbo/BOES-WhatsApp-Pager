@@ -15,11 +15,16 @@ info="$source/Resources/Info.plist"
 version="$(plutil -extract CFBundleShortVersionString raw "$info")"
 name="$(plutil -extract CFBundleName raw "$info")"
 stem="BOES-WhatsApp-Pager-$version"
+(
+    cd "$source/Helper"
+    go mod vendor
+    signal_source="$(go list -mod=readonly -m -f '{{.Dir}}' go.mau.fi/libsignal)"
+    cp "$signal_source/CREDITS.md" vendor/go.mau.fi/libsignal/
+)
 "$source/Scripts/build-app.sh" "$stage/product"
 ditto -c -k --sequesterRsrc --keepParent "$stage/product/$name.app" "$stage/$stem-macOS-$(uname -m).zip"
 
 # Include the corresponding project and dependency sources alongside the binary.
-(cd "$source/Helper" && go mod vendor)
 mkdir -p "$stage/archive"
 git -C "$project" archive HEAD | tar -xf - -C "$stage/archive"
 mv "$source/Helper/vendor" "$stage/archive/Helper/vendor"

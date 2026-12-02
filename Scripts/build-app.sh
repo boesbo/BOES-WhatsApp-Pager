@@ -46,16 +46,19 @@ sdk="$(xcrun --sdk macosx --show-sdk-path)"
 export MACOSX_DEPLOYMENT_TARGET=13.0
 export CGO_CFLAGS="-I$sdk/usr/include"
 export CGO_LDFLAGS="-L$sdk/usr/lib"
-"$go" build -mod=readonly -tags 'libsqlite3 sqlite_omit_load_extension' -trimpath -o "$contents/MacOS/whatsapp-helper" .
+module_mode=readonly
+if [[ -f vendor/modules.txt ]]; then module_mode=vendor; fi
+"$go" build -mod="$module_mode" -tags 'libsqlite3 sqlite_omit_load_extension' -trimpath -o "$contents/MacOS/whatsapp-helper" .
 notices="$contents/Resources/Third-Party-Notices.txt"
 printf 'Go standard library\n\n' > "$notices"
 cat "$("$go" env GOROOT)/LICENSE" >> "$notices"
-"$go" list -mod=readonly -deps -tags 'libsqlite3 sqlite_omit_load_extension' \
-    -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}|{{.Dir}}{{end}}{{end}}' . | sort -u | \
-while IFS='|' read -r module directory; do
-    [[ -n "$directory" ]] || continue
-    printf '\n----------\n%s\n' "$module" >> "$notices"
-    for file in "$directory"/LICENSE* "$directory"/NOTICE* "$directory"/COPYING*; do
+"$go" list -mod="$module_mode" -deps -tags 'libsqlite3 sqlite_omit_load_extension' \
+    -f '{{with .Module}}{{if not .Main}}{{.Path}}|{{.Version}}|{{.Dir}}{{end}}{{end}}' . | sort -u | \
+while IFS='|' read -r module version directory; do
+    [[ -n "$module" ]] || continue
+    if [[ "$module_mode" == vendor ]]; then directory="vendor/$module"; fi
+    printf '\n----------\n%s %s\n' "$module" "$version" >> "$notices"
+    for file in "$directory"/LICENSE* "$directory"/NOTICE* "$directory"/COPYING* "$directory"/CREDITS*; do
         if [[ -f "$file" ]]; then cat "$file" >> "$notices"; fi
     done
 done
