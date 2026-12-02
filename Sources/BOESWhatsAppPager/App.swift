@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.setDockVisible(model.dockVisible)
-        let item = NSStatusBar.system.statusItem(withLength: 32)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         self.item = item
         item.autosaveName = "WhatsAppMenuIndicator"
         item.button?.imagePosition = .imageOnly

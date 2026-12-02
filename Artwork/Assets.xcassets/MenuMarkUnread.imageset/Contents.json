@@ -3,16 +3,6 @@
     {
       "filename": "MenuMarkUnread.svg",
       "idiom": "universal"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "MenuMarkUnread-Dark.svg",
-      "idiom": "universal"
     }
   ],
   "info": {

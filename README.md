@@ -8,9 +8,9 @@ You’re halfway through a paragraph. The project group is busy, and you’re wa
 
 Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on any linked device and the bubble returns to its outline on your Mac as soon as the read event syncs.
 
-## What's new in v0.1.3
+## What's new in v0.1.4
 
-A bright **amber capsule** now highlights the !B bubble while a message that matches your filters is unread. Both states use the same menu bar slot, so nearby items keep their positions. The light and dark app icons now center the round part of the chat bubble on the tile, with the tail extending below it. [v0.1.3 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.3)
+The !B indicator uses the standard macOS menu bar width in both states. The **amber capsule** lights up while a message that matches your filters is unread, with the same solid fill on light and dark menu bars. [v0.1.4 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.4)
 
 ## Get started
 
@@ -57,6 +57,6 @@ The live pilot verified QR pairing, loading joined groups and a direct message t
 
 ## Components and artwork
 
-The UI uses SwiftUI hosted in a native AppKit status menu. The application artwork is a layered Icon Composer document. The chat outline and the original BOES **!B** mark have separate glass layers and light and dark treatments. The menu bar uses an 18-point template for the idle outline and a 28-by-22-point original-color vector for the amber capsule. [Apple Icon Composer](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer)
+The UI uses SwiftUI hosted in a native AppKit status menu. The application artwork is a layered Icon Composer document. The round part of the chat bubble and the original BOES **!B** mark are centered on the tile, with separate glass layers and light and dark treatments. The menu bar uses an 18-point template for the idle outline and a 22-by-20-point original-color vector for the amber capsule. [Apple Icon Composer](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer)
 
 The Go helper includes whatsmeow, libsignal (GPLv3) and go-sqlite3. Each release includes the helper’s corresponding source and pinned dependencies in the `-source.tar.gz` archive alongside the app. License notices ship inside the app at `Contents/Resources/Third-Party-Notices.txt`. [whatsmeow](https://github.com/tulir/whatsmeow) · [libsignal](https://github.com/tulir/libsignal-protocol-go) · [go-sqlite3](https://github.com/mattn/go-sqlite3)
