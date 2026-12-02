@@ -44,7 +44,8 @@ struct MenuPanel: View {
                 Text(verbatim: state.pending == 0 ? text("indicator.off") : String(format: text("pending.count"), state.pending))
             } icon: {
                 Image(state.pending > 0 ? "MenuMarkUnread" : "MenuMark")
-                    .renderingMode(.template).resizable().frame(width: 16, height: 16)
+                    .renderingMode(state.pending > 0 ? .original : .template)
+                    .resizable().scaledToFit().frame(width: 21, height: 16)
             }
             .font(.subheadline.weight(.semibold))
         }

@@ -30,19 +30,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A quiet pager for your Mac. The menu bar bubble fills for direct messages, personal mentions, replies to you and messages in groups you follow."
+            "value": "A quiet pager for your Mac. The menu bar icon turns amber for direct messages, personal mentions, replies to your messages and messages in groups you follow."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un cercapersone discreto per il Mac. Il fumetto si riempie per i messaggi diretti, le menzioni personali, le risposte ai tuoi messaggi e i messaggi nei gruppi che segui."
+            "value": "Un cercapersone discreto per il Mac. L’icona nella barra dei menu diventa ambra per i messaggi diretti, le menzioni personali, le risposte ai tuoi messaggi e i messaggi nei gruppi che segui."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un buscapersonas discreto para tu Mac. El globo se rellena con los mensajes directos, las menciones personales, las respuestas a tus mensajes y los mensajes de los grupos que sigues."
+            "value": "Un buscapersonas discreto para tu Mac. El icono de la barra de menús se vuelve ámbar con los mensajes directos, las menciones personales, las respuestas a tus mensajes y los mensajes de los grupos que sigues."
           }
         }
       }

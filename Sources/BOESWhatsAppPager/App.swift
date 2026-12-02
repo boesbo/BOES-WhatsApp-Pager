@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.setDockVisible(model.dockVisible)
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: 32)
         self.item = item
         item.autosaveName = "WhatsAppMenuIndicator"
         item.button?.imagePosition = .imageOnly
@@ -44,8 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         item.menu = menu
 
-        let idleIcon = menuIcon(named: "MenuMark", fallback: "bubble.left")
-        let unreadIcon = menuIcon(named: "MenuMarkUnread", fallback: "bubble.left.fill")
+        let idleIcon = NSImage(named: "MenuMark") ?? NSImage(systemSymbolName: "bubble.left", accessibilityDescription: nil)
+        let unreadIcon = NSImage(named: "MenuMarkUnread") ?? NSImage(systemSymbolName: "bubble.left.fill", accessibilityDescription: nil)
         model.$state.map { $0.pending > 0 }.removeDuplicates().combineLatest(model.$language).sink { [weak self] unread, language in
             guard let button = self?.item?.button else { return }
             button.image = unread ? unreadIcon : idleIcon
@@ -66,13 +66,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.showMenu()
             }
         }
-    }
-
-    private func menuIcon(named name: String, fallback: String) -> NSImage? {
-        let image = NSImage(named: name) ?? NSImage(systemSymbolName: fallback, accessibilityDescription: nil)
-        image?.isTemplate = true
-        image?.size = NSSize(width: 18, height: 18)
-        return image
     }
 
     private func updateAppMenu(_ language: AppLanguage) {
