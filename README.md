@@ -8,9 +8,9 @@ You’re halfway through a paragraph. The project group is busy, and you’re wa
 
 Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on any linked device and the bubble returns to its outline on your Mac as soon as the read event syncs.
 
-## What's new in v0.1.2
+## What's new in v0.1.3
 
-A bright **amber capsule** now highlights the !B bubble while a message that matches your filters is unread. Both states use the same menu bar slot, so nearby items keep their positions. [v0.1.2 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.2)
+A bright **amber capsule** now highlights the !B bubble while a message that matches your filters is unread. Both states use the same menu bar slot, so nearby items keep their positions. The light and dark app icons now center the round part of the chat bubble on the tile, with the tail extending below it. [v0.1.3 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.3)
 
 ## Get started
 
