@@ -87,7 +87,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         appItem.submenu = appMenu
         root.addItem(appItem)
         NSApp.mainMenu = root
-        aboutWindow?.title = language.text("about.title")
+        aboutWindow?.title = language.text("about.windowTitle")
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -121,7 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             window.center()
             aboutWindow = window
         }
-        aboutWindow?.title = model.language.text("about.title")
+        aboutWindow?.title = model.language.text("about.windowTitle")
         aboutWindow?.makeKeyAndOrderFront(nil)
     }
 

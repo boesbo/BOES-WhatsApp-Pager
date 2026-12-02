@@ -34,8 +34,8 @@ swift build -c release --product "$executable"
 bin="$(swift build -c release --show-bin-path)"
 install -m 755 "$bin/$executable" "$contents/MacOS/$executable"
 install -m 644 Resources/Info.plist "$contents/Info.plist"
-xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$contents/Resources"
-xcrun actool Artwork/AppIcon.icon Artwork/Assets.xcassets --compile "$contents/Resources" \
+xcrun xcstringstool compile "$project/Resources/Localizable.xcstrings" --output-directory "$contents/Resources"
+xcrun actool "$project/Artwork/AppIcon.icon" "$project/Artwork/Assets.xcassets" --compile "$contents/Resources" \
     --platform macosx --target-device mac --minimum-deployment-target "$minimum" --app-icon AppIcon \
     --output-partial-info-plist "$stage/icon.plist"
 (cd "$stage" && /usr/libexec/PlistBuddy -c "Merge icon.plist" "$contents/Info.plist")

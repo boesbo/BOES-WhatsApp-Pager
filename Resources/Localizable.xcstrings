@@ -139,6 +139,29 @@
         }
       }
     },
+    "about.windowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About BOES WhatsApp Pager"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info su BOES WhatsApp Pager"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de BOES WhatsApp Pager"
+          }
+        }
+      }
+    },
     "app.quit": {
       "extractionState": "manual",
       "localizations": {
