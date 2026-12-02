@@ -61,7 +61,12 @@ final class MenuModel: ObservableObject {
     @Published var language = AppLanguage.initial {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: "language") }
     }
+    @Published var alertSoundEnabled = UserDefaults.standard.bool(forKey: "AlertSoundEnabled") {
+        didSet { UserDefaults.standard.set(alertSoundEnabled, forKey: "AlertSoundEnabled") }
+    }
 
+    private lazy var alertSound = NSSound(named: "Pop")
+    private var hadUnreadMessages: Bool?
     private var process: Process?
     private var input: FileHandle?
     private var restarting = false
@@ -91,6 +96,7 @@ final class MenuModel: ObservableObject {
         }
         process = p
         input = commands.fileHandleForWriting
+        hadUnreadMessages = nil
         state.status = "connecting"
         state.qr = nil
         let output = events.fileHandleForReading
@@ -104,8 +110,8 @@ final class MenuModel: ObservableObject {
                     let line = buffer[..<newline]
                     if let update = try? JSONDecoder().decode(IndicatorState.self, from: Data(line)) {
                         DispatchQueue.main.async { [weak self] in
-                            guard let self, self.process === p, !self.restarting else { return }
-                            self.state = update
+                            guard let self, self.process === p, !self.restarting, !self.quitting else { return }
+                            self.receive(update)
                         }
                     }
                     buffer.removeSubrange(...newline)
@@ -114,6 +120,21 @@ final class MenuModel: ObservableObject {
             try? output.close()
             p.waitUntilExit()
             DispatchQueue.main.async { [weak self] in self?.ended(p) }
+        }
+    }
+
+    private func receive(_ update: IndicatorState) {
+        let wasUnread = hadUnreadMessages
+        hadUnreadMessages = update.status == "storageError" ? nil : update.pending > 0
+        state = update
+
+        // The first valid snapshot restores the unread indicator silently.
+        guard alertSoundEnabled, wasUnread == false, hadUnreadMessages == true else { return }
+        if let alertSound {
+            if alertSound.isPlaying { alertSound.stop() }
+            alertSound.play()
+        } else {
+            NSSound.beep()
         }
     }
 

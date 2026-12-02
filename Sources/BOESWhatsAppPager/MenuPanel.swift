@@ -104,6 +104,7 @@ struct MenuPanel: View {
                 get: { model.loginStatus == .enabled || model.loginStatus == .requiresApproval },
                 set: model.setLogin))
             Toggle(text("settings.dock"), isOn: Binding(get: { model.dockVisible }, set: model.setDockVisible))
+            Toggle(text("settings.alertSound"), isOn: $model.alertSoundEnabled)
             if model.loginStatus == .requiresApproval {
                 Button(text("settings.loginItems")) { SMAppService.openSystemSettingsLoginItems() }.controlSize(.small)
             }

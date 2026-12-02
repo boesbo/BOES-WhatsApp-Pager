@@ -714,6 +714,29 @@
         }
       }
     },
+    "settings.alertSound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play alert sound"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono di avviso"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido de aviso"
+          }
+        }
+      }
+    },
     "settings.dock": {
       "extractionState": "manual",
       "localizations": {

@@ -8,16 +8,16 @@ You’re halfway through a paragraph. The project group is busy, and you’re wa
 
 Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on any linked device and the bubble returns to its outline on your Mac as soon as the read event syncs.
 
-## What's new in v0.1.4
+## What's new in v0.1.5
 
-The !B indicator uses the standard macOS menu bar width in both states. The **amber capsule** lights up while a message that matches your filters is unread, with the same solid fill on light and dark menu bars. [v0.1.4 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.4)
+Turn on **Play alert sound** in Settings to hear the built-in macOS **Pop** when the first matching unread message lights the amber indicator. The setting starts off. The indicator restores existing unread messages silently at launch and plays again after the indicator clears and a new match arrives. [v0.1.5 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.5)
 
 ## Get started
 
 1. Download the macOS ARM64 ZIP, unzip it and move **BOES WhatsApp Pager.app** to Applications. The packaged build runs on Apple silicon Macs with macOS 13 or later. [Download the latest release](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/latest)
 2. Open the app and click the **!B bubble** in the menu bar. In WhatsApp on your phone, open **Linked devices → Link a device** and scan the QR code on the Mac.
 3. Click the **gear** to choose your filters and followed groups. Direct messages, personal mentions and replies start enabled. The followed-groups list starts empty.
-4. An **outlined bubble** means the pager has no matching unread messages. If the connection drops, the menu shows the last known state until it reconnects.
+4. An **outlined bubble** means the pager has no matching unread messages. The **amber capsule** appears while a message that matches your filters is unread. If the connection drops, the menu shows the last known state until it reconnects.
 
 Your first link starts with a clean slate. Each newly enabled filter or group starts counting at the time you enable it. A message that matches several filters counts once. When a quoted reply omits its author, the pager can identify it if WhatsApp has synced the original outgoing message ID.
 
