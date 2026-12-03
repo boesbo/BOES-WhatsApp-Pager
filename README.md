@@ -8,9 +8,9 @@ You’re halfway through a paragraph. The project group is busy, and you’re wa
 
 Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on any linked device and the bubble returns to its outline on your Mac as soon as the read event syncs.
 
-## What's new in v0.1.5
+## What's new in v0.1.6
 
-Turn on **Play alert sound** in Settings to hear the built-in macOS **Pop** when the first matching unread message lights the amber indicator. The setting starts off. The indicator restores existing unread messages silently at launch and plays again after the indicator clears and a new match arrives. [v0.1.5 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.5)
+Reading a direct chat on a linked device now clears earlier alerts in that chat when WhatsApp confirms the more recent message as read. Newer messages and unread messages in other chats keep their alerts. [v0.1.6 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.6)
 
 ## Get started
 
@@ -26,6 +26,8 @@ This release uses an ad hoc signature and has no Apple notarization. If macOS as
 ## During a work session
 
 For a writing session, leave **Personal mentions in groups** and **Replies to my messages** on. A colleague can get your attention with an @mention while the rest of the discussion carries on. On release day, follow the launch group to catch every new update. You can switch that group off again when the release is over.
+
+Turn on **Play alert sound** in Settings to hear the built-in macOS **Pop** when the first matching unread message lights the amber indicator. The setting starts off. The pager restores existing unread messages silently at launch and plays again when a new message lights the indicator.
 
 The pager’s preferences live inside the menu. **Settings** includes group search, **English**, **Español** and **Italiano**, plus **Open at Login** and **Show in Dock**. The language changes immediately and is remembered. Click **ⓘ** for app information. The version number opens the release notes for your installed build, and **View on GitHub** opens the project. The application icon adapts to light and dark appearances, and macOS tints the idle menu bar outline for its background.
 

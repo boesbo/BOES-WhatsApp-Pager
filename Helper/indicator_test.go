@@ -169,6 +169,58 @@ func TestReceiptBeforeMessageAndTiedTimestamp(t *testing.T) {
 	r.pending(1)
 }
 
+func TestDirectReadReceiptClearsEarlierMessages(t *testing.T) {
+	r := fixture(t)
+	r.event(msg(friend, "earlier", 120, nil))
+	document := msg(friend, "document", 130, nil)
+	document.Message = &waE2E.Message{DocumentMessage: &waE2E.DocumentMessage{FileName: proto.String("test.xlsx")}}
+	document.RawMessage = document.Message
+	r.event(document)
+	r.event(msg(friend, "same-second", 130, nil))
+	r.event(msg(friend, "newer", 131, nil))
+	r.event(msg(jid("333@s.whatsapp.net"), "another-chat", 121, nil))
+	r.pending(5)
+
+	r.event(receipt(friend, friend, types.ReceiptTypeRead, "document"))
+	r.pending(5)
+	r.event(receipt(friend, myLID, types.ReceiptTypePlayedSelf, "document"))
+	r.pending(4)
+	r.event(receipt(friend, myLID, types.ReceiptTypeReadSelf, "document"))
+	r.pending(3)
+	// An older message delivered after the receipt is also behind the read boundary.
+	r.event(msg(friend, "late", 125, nil))
+	r.pending(3)
+}
+
+func TestDirectReadReceiptWaitsForMessageTimestamp(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "state.sqlite")
+	r := openRig(t, file)
+	r.event(msg(friend, "earlier", 120, nil))
+	r.event(receipt(friend, me, types.ReceiptTypeRead, "anchor"))
+	r.pending(1)
+	if err := r.db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	fresh := openRig(t, file)
+	fresh.event(msg(friend, "anchor", 130, nil))
+	fresh.pending(0)
+}
+
+func TestDirectReadReceiptResolvesWhenAliasesMerge(t *testing.T) {
+	r := fixture(t)
+	alternate := jid("777@lid")
+	r.event(msg(friend, "earlier", 120, nil))
+	r.event(msg(friend, "anchor", 130, nil))
+	r.event(receipt(alternate, me, types.ReceiptTypeReadSelf, "anchor"))
+	r.pending(2)
+
+	newer := msg(friend, "newer", 131, nil)
+	newer.Info.SenderAlt = alternate
+	r.event(newer)
+	r.pending(1)
+}
+
 func TestRepliesWithoutAuthorAndIgnoredPayloads(t *testing.T) {
 	r := fixture(t)
 	r.event(msg(room, "reply", 121, reply("my-old-id", "")))

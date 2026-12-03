@@ -30,6 +30,7 @@ CREATE INDEX IF NOT EXISTS pending_items ON items(chat,stamp) WHERE reasons != 0
 CREATE INDEX IF NOT EXISTS unresolved_quotes ON items(chat,quote) WHERE quote != '';
 CREATE TABLE IF NOT EXISTS cursors (chat TEXT PRIMARY KEY, before_stamp INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS aliases (lid TEXT PRIMARY KEY, phone TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pending_direct_reads (chat TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(chat,id));
 `
 
 type group struct {
@@ -88,7 +89,7 @@ func (l *ledger) account(account string, now int64, fresh bool) error {
 		return err
 	}
 	_, err = l.tx.Exec(`DELETE FROM session; DELETE FROM items; DELETE FROM cursors; DELETE FROM aliases;
-		DELETE FROM groups; DELETE FROM rules WHERE key LIKE 'group:%'`)
+		DELETE FROM pending_direct_reads; DELETE FROM groups; DELETE FROM rules WHERE key LIKE 'group:%'`)
 	if err != nil {
 		return err
 	}
@@ -150,7 +151,10 @@ func (l *ledger) record(m note, live bool) error {
 			return err
 		}
 		_, err = l.tx.Exec("UPDATE items SET reasons=reasons|?,quote='' WHERE chat=? AND quote=?", replyBit, m.chat, m.id)
-		return err
+		if err != nil || m.group {
+			return err
+		}
+		return l.resolveDirectReads(m.chat)
 	}
 	// Wire timestamps have second precision. Only a new live delivery can qualify
 	// in the activation second. Previously observed IDs never get reclassified.
@@ -190,7 +194,10 @@ func (l *ledger) record(m note, live bool) error {
 		ON CONFLICT(chat,id) DO UPDATE SET stamp=excluded.stamp,reasons=excluded.reasons,
 		quote=excluded.quote,was_read=MAX(items.was_read,excluded.was_read) WHERE items.stamp=0`,
 		m.chat, m.id, m.stamp, reasons, quote, m.stamp, m.chat)
-	return err
+	if err != nil || m.group {
+		return err
+	}
+	return l.resolveDirectReads(m.chat)
 }
 
 // Keep receipts that precede the corresponding replayed message.
@@ -206,6 +213,41 @@ func (l *ledger) readIDs(chat string, ids []string) error {
 		}
 	}
 	return nil
+}
+
+func (l *ledger) readDirectReceipt(chat string, ids []string) error {
+	if err := l.readIDs(chat, ids); err != nil {
+		return err
+	}
+	for _, id := range ids {
+		if id == "" {
+			continue
+		}
+		if _, err := l.tx.Exec("INSERT OR IGNORE INTO pending_direct_reads VALUES(?,?)", chat, id); err != nil {
+			return err
+		}
+	}
+	return l.resolveDirectReads(chat)
+}
+
+// Use the latest confirmed incoming message as the exclusive read boundary in a direct chat.
+// Receipts can precede their messages, so keep their IDs until the timestamps are available.
+func (l *ledger) resolveDirectReads(chat string) error {
+	var before int64
+	var resolved int
+	err := l.tx.QueryRow(`SELECT COALESCE(MAX(CASE WHEN item.mine=0 THEN item.stamp END),0),COUNT(*)
+		FROM pending_direct_reads AS pending JOIN items AS item USING(chat,id)
+		WHERE pending.chat=? AND item.stamp>0`, chat).Scan(&before, &resolved)
+	if err != nil || resolved == 0 {
+		return err
+	}
+	_, err = l.tx.Exec(`DELETE FROM pending_direct_reads WHERE chat=? AND EXISTS(
+		SELECT 1 FROM items AS item WHERE item.chat=pending_direct_reads.chat
+		AND item.id=pending_direct_reads.id AND item.stamp>0)`, chat)
+	if err != nil {
+		return err
+	}
+	return l.readBefore(chat, before)
 }
 
 // The watermark is exclusive. Named IDs disambiguate messages in the same second.
@@ -248,6 +290,14 @@ func (l *ledger) mergeAlias(chat, alias string) error {
 	if err != nil {
 		return err
 	}
+	_, err = l.tx.Exec("INSERT OR IGNORE INTO pending_direct_reads SELECT ?,id FROM pending_direct_reads WHERE chat=?", chat, alias)
+	if err != nil {
+		return err
+	}
+	_, err = l.tx.Exec("DELETE FROM pending_direct_reads WHERE chat=?", alias)
+	if err != nil {
+		return err
+	}
 	var before int64
 	err = l.tx.QueryRow("SELECT COALESCE(MAX(before_stamp),0) FROM cursors WHERE chat IN (?,?)", chat, alias).Scan(&before)
 	if err != nil {
@@ -264,7 +314,10 @@ func (l *ledger) mergeAlias(chat, alias string) error {
 	}
 	_, err = l.tx.Exec(`UPDATE items AS item SET reasons=reasons|?,quote='' WHERE chat=? AND quote!=''
 		AND EXISTS(SELECT 1 FROM items AS original WHERE original.chat=item.chat AND original.id=item.quote AND original.mine=1)`, replyBit, chat)
-	return err
+	if err != nil {
+		return err
+	}
+	return l.resolveDirectReads(chat)
 }
 
 func (l *ledger) loadView() (map[string]bool, []group, int, error) {
