@@ -183,8 +183,11 @@ func (a accountEvents) receipt(l *ledger, e *events.Receipt) error {
 	if err != nil || chat == "" {
 		return err
 	}
-	if personal(userAddress(e.Chat)) && (e.Type == types.ReceiptTypeRead || e.Type == types.ReceiptTypeReadSelf) {
-		return l.readDirectReceipt(chat, e.MessageIDs)
+	// Grouped receipts can inherit an alternate address from the enclosing event.
+	// Advance a group only on an explicit self read or a confirmed own sender.
+	if e.Type == types.ReceiptTypeReadSelf || (e.Type == types.ReceiptTypeRead &&
+		(e.Chat.Server != types.GroupServer || a.own(e.Sender))) {
+		return l.readThroughReceipt(chat, e.MessageIDs)
 	}
 	return l.readIDs(chat, e.MessageIDs)
 }

@@ -8,9 +8,9 @@ You’re halfway through a paragraph. The project group is busy, and you’re wa
 
 Choose direct messages, personal mentions, replies to your own messages, or every message in a group you follow. Read the last matching message on any linked device and the bubble returns to its outline on your Mac as soon as the read event syncs.
 
-## What's new in v0.1.6
+## What's new in v0.1.7
 
-Reading a direct chat on a linked device now clears earlier alerts in that chat when WhatsApp confirms the more recent message as read. Newer messages and unread messages in other chats keep their alerts. [v0.1.6 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.6)
+Read confirmations from your linked devices now clear earlier alerts in the same group as well as in direct chats. The pager keeps later messages and unread messages in other chats pending. [v0.1.7 release notes](https://github.com/boesbo/BOES-WhatsApp-Pager/releases/tag/v0.1.7)
 
 ## Get started
 

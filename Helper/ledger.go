@@ -30,6 +30,7 @@ CREATE INDEX IF NOT EXISTS pending_items ON items(chat,stamp) WHERE reasons != 0
 CREATE INDEX IF NOT EXISTS unresolved_quotes ON items(chat,quote) WHERE quote != '';
 CREATE TABLE IF NOT EXISTS cursors (chat TEXT PRIMARY KEY, before_stamp INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS aliases (lid TEXT PRIMARY KEY, phone TEXT NOT NULL);
+-- Retain the original table name so pending receipts survive upgrades.
 CREATE TABLE IF NOT EXISTS pending_direct_reads (chat TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(chat,id));
 `
 
@@ -151,10 +152,10 @@ func (l *ledger) record(m note, live bool) error {
 			return err
 		}
 		_, err = l.tx.Exec("UPDATE items SET reasons=reasons|?,quote='' WHERE chat=? AND quote=?", replyBit, m.chat, m.id)
-		if err != nil || m.group {
+		if err != nil {
 			return err
 		}
-		return l.resolveDirectReads(m.chat)
+		return l.resolveReadReceipts(m.chat)
 	}
 	// Wire timestamps have second precision. Only a new live delivery can qualify
 	// in the activation second. Previously observed IDs never get reclassified.
@@ -194,10 +195,10 @@ func (l *ledger) record(m note, live bool) error {
 		ON CONFLICT(chat,id) DO UPDATE SET stamp=excluded.stamp,reasons=excluded.reasons,
 		quote=excluded.quote,was_read=MAX(items.was_read,excluded.was_read) WHERE items.stamp=0`,
 		m.chat, m.id, m.stamp, reasons, quote, m.stamp, m.chat)
-	if err != nil || m.group {
+	if err != nil {
 		return err
 	}
-	return l.resolveDirectReads(m.chat)
+	return l.resolveReadReceipts(m.chat)
 }
 
 // Keep receipts that precede the corresponding replayed message.
@@ -215,7 +216,7 @@ func (l *ledger) readIDs(chat string, ids []string) error {
 	return nil
 }
 
-func (l *ledger) readDirectReceipt(chat string, ids []string) error {
+func (l *ledger) readThroughReceipt(chat string, ids []string) error {
 	if err := l.readIDs(chat, ids); err != nil {
 		return err
 	}
@@ -227,12 +228,12 @@ func (l *ledger) readDirectReceipt(chat string, ids []string) error {
 			return err
 		}
 	}
-	return l.resolveDirectReads(chat)
+	return l.resolveReadReceipts(chat)
 }
 
-// Use the latest confirmed incoming message as the exclusive read boundary in a direct chat.
+// Use the latest confirmed incoming message as the exclusive read boundary in its chat.
 // Receipts can precede their messages, so keep their IDs until the timestamps are available.
-func (l *ledger) resolveDirectReads(chat string) error {
+func (l *ledger) resolveReadReceipts(chat string) error {
 	var before int64
 	var resolved int
 	err := l.tx.QueryRow(`SELECT COALESCE(MAX(CASE WHEN item.mine=0 THEN item.stamp END),0),COUNT(*)
@@ -317,7 +318,7 @@ func (l *ledger) mergeAlias(chat, alias string) error {
 	if err != nil {
 		return err
 	}
-	return l.resolveDirectReads(chat)
+	return l.resolveReadReceipts(chat)
 }
 
 func (l *ledger) loadView() (map[string]bool, []group, int, error) {

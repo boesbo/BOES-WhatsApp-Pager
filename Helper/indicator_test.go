@@ -221,6 +221,36 @@ func TestDirectReadReceiptResolvesWhenAliasesMerge(t *testing.T) {
 	r.pending(1)
 }
 
+func TestGroupReadReceiptClearsEarlierAlerts(t *testing.T) {
+	r := fixture(t)
+	r.change(func(l *ledger) error { return l.replaceGroups([]group{{ID: room.String(), Name: "Group"}}) })
+	r.rule("group:"+room.String(), true, 110)
+	r.event(msg(room, "earlier", 120, nil))
+	r.event(msg(room, "confirmed", 130, nil))
+	r.event(msg(room, "same-second", 130, nil))
+	r.event(msg(room, "newer", 131, nil))
+	r.event(msg(friend, "other-chat", 121, nil))
+	r.pending(5)
+
+	r.event(receipt(room, friend, types.ReceiptTypeRead, "confirmed"))
+	r.pending(5)
+	r.event(receipt(room, myLID, types.ReceiptTypePlayedSelf, "confirmed"))
+	r.pending(4)
+	r.event(receipt(room, me, types.ReceiptTypeRead, "confirmed"))
+	r.pending(3)
+	r.event(msg(room, "late-replay", 125, nil))
+	r.pending(3)
+}
+
+func TestGroupReadReceiptWaitsForMessageTimestamp(t *testing.T) {
+	r := fixture(t)
+	r.event(msg(room, "earlier-mention", 120, mention(me)))
+	r.event(receipt(room, myLID, types.ReceiptTypeReadSelf, "anchor"))
+	r.pending(1)
+	r.event(msg(room, "anchor", 130, nil))
+	r.pending(0)
+}
+
 func TestRepliesWithoutAuthorAndIgnoredPayloads(t *testing.T) {
 	r := fixture(t)
 	r.event(msg(room, "reply", 121, reply("my-old-id", "")))
