@@ -201,6 +201,12 @@ func (l *ledger) record(m note, live bool) error {
 	return l.resolveReadReceipts(m.chat)
 }
 
+func (l *ledger) clearAlerts() error {
+	_, err := l.tx.Exec(`UPDATE items SET was_read=1
+		WHERE reasons!=0 AND was_read=0 AND mine=0`)
+	return err
+}
+
 // Keep receipts that precede the corresponding replayed message.
 func (l *ledger) readIDs(chat string, ids []string) error {
 	for _, id := range ids {

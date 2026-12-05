@@ -39,15 +39,24 @@ struct MenuPanel: View {
                 .accessibilityLabel(text("settings"))
         }
         Divider()
-        if ["online", "syncing", "offline"].contains(state.status) {
-            Label {
-                Text(verbatim: state.pending == 0 ? text("indicator.off") : String(format: text("pending.count"), state.pending))
-            } icon: {
-                Image(state.pending > 0 ? "MenuMarkUnread" : "MenuMark")
-                    .renderingMode(state.pending > 0 ? .original : .template)
-                    .resizable().scaledToFit().frame(width: 21, height: 16)
+        if state.pending > 0 || ["online", "syncing", "offline"].contains(state.status) {
+            HStack(spacing: 8) {
+                Label {
+                    Text(verbatim: state.pending == 0 ? text("indicator.off") : String(format: text("pending.count"), state.pending))
+                } icon: {
+                    Image(state.pending > 0 ? "MenuMarkUnread" : "MenuMark")
+                        .renderingMode(state.pending > 0 ? .original : .template)
+                        .resizable().scaledToFit().frame(width: 21, height: 16)
+                }
+                .font(.subheadline.weight(.semibold))
+                if state.pending > 0 {
+                    Spacer(minLength: 8)
+                    Button(text("clearAlerts"), action: model.clearAlerts)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(!state.canEdit)
+                }
             }
-            .font(.subheadline.weight(.semibold))
         }
         HStack {
             if ["connecting", "syncing"].contains(state.status) { ProgressView().controlSize(.small) }

@@ -168,6 +168,8 @@ final class MenuModel: ObservableObject {
 
     func refreshGroups() { send(["action": "groups"]) }
 
+    func clearAlerts() { send(["action": "clearAlerts"]) }
+
     func setDockVisible(_ visible: Bool) {
         let policy: NSApplication.ActivationPolicy = visible ? .regular : .accessory
         guard NSApp.activationPolicy() == policy || NSApp.setActivationPolicy(policy) else {

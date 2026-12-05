@@ -208,6 +208,29 @@
         }
       }
     },
+    "clearAlerts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear alerts"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azzera avvisi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar avisos"
+          }
+        }
+      }
+    },
     "filter.direct": {
       "extractionState": "manual",
       "localizations": {

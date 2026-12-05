@@ -269,7 +269,7 @@ func run(dir string) error {
 	if err = inLedger(db, func(l *ledger) error { return l.account(account, time.Now().Unix(), false) }); err != nil {
 		return err
 	}
-	store.SetOSInfo("BOES WhatsApp Pager", [3]uint32{0, 1, 7})
+	store.SetOSInfo("BOES WhatsApp Pager", [3]uint32{0, 1, 8})
 	client := whatsmeow.NewClient(device, nil)
 	client.EmitAppStateEventsOnFullSync = true
 	client.InitialAutoReconnect = device.ID != nil
@@ -293,6 +293,8 @@ func run(dir string) error {
 				s.change(func(l *ledger) error { return l.setRule(cmd.Key, cmd.Enabled, time.Now().Unix()) })
 			case "groups":
 				s.refreshGroups()
+			case "clearAlerts":
+				s.change((*ledger).clearAlerts)
 			case "wake":
 				if client.IsLoggedIn() && client.IsConnected() {
 					client.ResetConnection()

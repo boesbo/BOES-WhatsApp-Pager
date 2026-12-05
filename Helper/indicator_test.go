@@ -136,6 +136,34 @@ func TestBaselinesSameSecondAndReplay(t *testing.T) {
 	r.pending(0)
 }
 
+func TestClearAlertsPersistsAndAllowsNewMatches(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "state.sqlite")
+	r := openRig(t, file)
+	direct := msg(friend, "direct", 120, nil)
+	tagged := msg(room, "mention", 121, mention(me))
+	r.event(direct)
+	r.event(tagged)
+	r.pending(2)
+
+	r.change((*ledger).clearAlerts)
+	r.pending(0)
+	r.change((*ledger).clearAlerts)
+	r.pending(0)
+	if err := r.db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	fresh := openRig(t, file)
+	fresh.event(direct)
+	fresh.event(tagged)
+	fresh.pending(0)
+	// An unseen message can arrive later with an earlier timestamp.
+	fresh.event(msg(friend, "delayed", 119, nil))
+	fresh.pending(1)
+	fresh.event(msg(room, "new-mention", 122, mention(me)))
+	fresh.pending(2)
+}
+
 func TestReadFromPhoneDuringSleep(t *testing.T) {
 	r := fixture(t)
 	r.event(msg(room, "A", 120, mention(me)))
